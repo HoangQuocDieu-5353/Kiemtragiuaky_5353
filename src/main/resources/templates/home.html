@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống đăng ký học phần</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" href="/home">HUTECH Course</a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <form class="d-flex me-auto" th:action="@{/home}" method="get">
+                <input class="form-control me-2" type="search" name="keyword" placeholder="Tìm tên học phần..." th:value="${keyword}">
+                <button class="btn btn-light" type="submit">Tìm</button>
+            </form>
+
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link text-white" href="/my-courses">Môn học của tôi</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link text-warning" href="/admin/courses">Quản trị</a>
+                </li>
+                <li class="nav-item">
+                    <form th:action="@{/logout}" method="post">
+                        <button type="submit" class="btn btn-link nav-link text-white border-0">Đăng xuất</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <h2 class="mb-4 text-center">Danh sách học phần</h2>
+    <div class="row">
+        <div class="col-md-4 mb-4" th:each="course : ${courses}">
+            <div class="card h-100 shadow-sm border-0">
+                <img th:src="@{${course.image}}" class="card-img-top"
+                     style="height: 200px; object-fit: cover;" alt="Course Image"
+                     th:if="${course.image != null}">
+
+                <img src="https://via.placeholder.com/300x200?text=No+Image" class="card-img-top"
+                     style="height: 200px; object-fit: cover;" th:unless="${course.image != null}">
+
+                <div class="card-body">
+                    <h5 class="card-title text-primary" th:text="${course.name}">Tên học phần</h5>
+                    <p class="card-text">
+                        <strong>Giảng viên:</strong> <span th:text="${course.lecturer}">Giảng viên</span><br>
+                        <strong>Số tín chỉ:</strong> <span class="badge bg-info text-dark" th:text="${course.credits}">0</span>
+                    </p>
+                    <a th:href="@{'/enroll/' + ${course.id}}" class="btn btn-primary w-100 mt-2">Đăng ký học (Enroll)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="mt-4" th:if="${totalPages > 1}">
+        <ul class="pagination justify-content-center">
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, totalPages - 1)}"
+                th:classappend="${currentPage == i ? 'active' : ''}">
+                <a class="page-link" th:href="@{/home(page=${i}, keyword=${keyword})}" th:text="${i + 1}">1</a>
+            </li>
+        </ul>
+    </nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
